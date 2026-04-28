@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>FairHire AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #e8f0fe, #f1f3f4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 50px;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+            width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #1a73e8;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #444;
+            margin-bottom: 25px;
+        }
+
+        .dropzone {
+            position: relative;
+            border: 2px dashed #1a73e8;
+            border-radius: 14px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+            margin-bottom: 25px;
+        }
+
+        .dropzone:hover {
+            background: #e8f0fe;
+        }
+
+        .dropzone.dragover {
+            background: #d2e3fc;
+            border-color: #1557b0;
+        }
+
+        .dz-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .dz-text {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .dz-sub {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Button */
+    .btn {
+      margin-top: 30px;
+      background: #1a73e8;
+      color: white;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      width: 100%;
+    }
+
+    .btn:hover {
+      background: #1557b0;
+    }
+
+
+        .file-name {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #444;
+        }
+
+        /* CRITICAL FIX */
+        .dropzone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Loading overlay */
+        #loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 999;
+        }
+
+        .spinner {
+            border: 6px solid #eee;
+            border-top: 6px solid #1a73e8;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h1>🤖 FairHire AI</h1>
+        <p>Fair Hiring using Skills, Not Bias</p>
+
+        <form method="POST" enctype="multipart/form-data" onsubmit="showLoading()">
+
+            <div class="dropzone" id="dropzone">
+                <div class="dz-content">
+                    <div class="dz-icon">📂</div>
+                    <div class="dz-text">Drag & Drop CSV here</div>
+                    <div class="dz-sub">or click to browse</div>
+                    <div class="file-name" id="fileName">No file selected</div>
+                </div>
+                <input type="file" name="file" id="fileInput" accept=".csv" required>
+            </div>
+
+            <button type="submit" class="btn">Analyze Dataset</button>
+
+        </form>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading">
+        <div class="spinner"></div>
+        <p>Analyzing dataset with AI...</p>
+    </div>
+
+    <script>
+        const input = document.getElementById("fileInput");
+        const fileName = document.getElementById("fileName");
+
+        input.addEventListener("change", function () {
+            fileName.textContent = this.files[0].name;
+        });
+
+        function showLoading() {
+            document.getElementById("loading").style.display = "flex";
+        }
+    </script>
+
+    <script>
+        dropzone = document.getElementById("dropzone");
+        input = document.getElementById("fileInput");
+        fileName = document.getElementById("fileName");
+
+        // Click / select
+        input.addEventListener("change", function () {
+            if (this.files.length > 0) {
+                fileName.textContent = this.files[0].name;
+            }
+        });
+
+        // Drag over
+        dropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropzone.classList.add("dragover");
+        });
+
+        // Drag leave
+        dropzone.addEventListener("dragleave", () => {
+            dropzone.classList.remove("dragover");
+        });
+
+        // Drop
+        dropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropzone.classList.remove("dragover");
+
+            if (e.dataTransfer.files.length > 0) {
+                input.files = e.dataTransfer.files;
+                fileName.textContent = e.dataTransfer.files[0].name;
+            }
+        });
+    </script>
+
+</body>
+
+</html>

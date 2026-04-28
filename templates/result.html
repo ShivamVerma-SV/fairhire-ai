@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FairHire Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body { font-family: Roboto; background:#f1f3f4; padding:20px; }
+    h2 { color:#1a73e8; }
+
+    .card {
+      background:white;
+      padding:16px;
+      border-radius:12px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom:20px;
+    }
+
+    .grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+    }
+
+    canvas { max-height:250px; }
+
+    .download-btn {
+      background:#1a73e8;
+      color:white;
+      padding:10px 18px;
+      border-radius:8px;
+      text-decoration:none;
+    }
+
+    .ai-box {
+      background:#e8f0fe;
+      padding:15px;
+      border-radius:10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>📊 FairHire Dashboard</h2>
+
+<div class="card">
+  <h3>🎯 Fairness Score</h3>
+  <p>Before: {{ before_score }} → After: {{ after_score }}</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Gender Bias</h3>
+    <canvas id="genderChart"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>College Bias</h3>
+    <canvas id="collegeChart"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <h3>🤖 AI Insights</h3>
+  <div class="ai-box" id="aiText">{{ explanation }}</div>
+</div>
+
+<script>
+function compareChart(id, before, after) {
+  const labels = [...new Set([...Object.keys(before), ...Object.keys(after)])];
+
+  const beforeData = labels.map(l => before[l] || 0);
+  const afterData = labels.map(l => after[l] || 0);
+
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Before', data: beforeData, backgroundColor: '#ea4335' },
+        { label: 'After', data: afterData, backgroundColor: '#34a853' }
+      ]
+    }
+  });
+}
+
+compareChart("genderChart", {{ before_gender | tojson }}, {{ after_gender | tojson }});
+compareChart("collegeChart", {{ before_college | tojson }}, {{ after_college | tojson }});
+</script>
+
+<script>
+let raw = document.getElementById("aiText").innerHTML;
+
+raw = raw
+  .replace(/Bias Detected:/g, "\nBias Detected:")
+  .replace(/Problem:/g, "\nProblem:")
+  .replace(/Fix Applied:/g, "\nFix Applied:")
+  .replace(/Result:/g, "\nResult:");
+
+// Split into sections
+let sections = raw.split("\n").filter(x => x.trim() !== "");
+
+let formatted = "";
+
+sections.forEach(line => {
+  if (line.includes("Bias Detected")) {
+    formatted += "<h4>🚨 Bias Detected</h4>";
+  } else if (line.includes("Problem")) {
+    formatted += "<h4>⚠️ Problem</h4>";
+  } else if (line.includes("Fix Applied")) {
+    formatted += "<h4>🛠️ Fix Applied</h4>";
+  } else if (line.includes("Result")) {
+    formatted += "<h4>✅ Result</h4>";
+  } else {
+    formatted += "<li>" + line.replace(/- /, "") + "</li>";
+  }
+});
+
+document.getElementById("aiText").innerHTML = "<ul>" + formatted + "</ul>";
+</script>
+
+</body>
+</html>
